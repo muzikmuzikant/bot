@@ -13,8 +13,10 @@ class ReviewView(discord.ui.View):
         self.application_id = application_id
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if not any(role.id in (settings.hr_role_ids or set()) for role in getattr(interaction.user, "roles", [])):
-            await interaction.response.send_message("Ця дія доступна лише кадровому відділу.", ephemeral=True)
+        is_admin = interaction.user.guild_permissions.administrator
+        has_hr_role = any(role.id in (settings.hr_role_ids or set()) for role in getattr(interaction.user, "roles", []))
+        if not (is_admin or has_hr_role):
+            await interaction.response.send_message("Ця дія доступна лише адміністраторам або кадровому відділу.", ephemeral=True)
             return False
         return True
 
@@ -107,7 +109,7 @@ class ApplicationModal(discord.ui.Modal, title="Заявка на роботу")
         embed.add_field(name="Підрозділ", value=str(self.department), inline=False)
         embed.add_field(name="Мотивація", value=str(self.motivation), inline=False)
         await channel.send(embed=embed, view=ReviewView(app_id))
-        await interaction.response.send_message("Заявку передано кадровому відділу. Рішення надійде у приватні повідомлення.", ephemeral=True)
+        await interaction.response.send_message("Заявку передано на розгляд адміністрації. Рішення надійде у приватні повідомлення.", ephemeral=True)
 
 class Recruitment(commands.Cog):
     def __init__(self, bot):
