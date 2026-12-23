@@ -11,7 +11,9 @@ from app.services import create_shift, register_for_shift, record_attendance, wr
 
 KYIV = ZoneInfo("Europe/Kyiv")
 def can_manage(member, allowed_ids):
-    return bool(allowed_ids) and any(role.id in allowed_ids for role in getattr(member, "roles", []))
+    if member.guild_permissions.administrator:
+        return True
+    return any(role.id in allowed_ids for role in getattr(member, "roles", []))
 
 class Shifts(commands.Cog):
     def __init__(self, bot):
